@@ -15,7 +15,7 @@ django-celery-results==2.5.1
 django-cors-headers==4.6.0
 djangorestframework==3.15.2
 drf-yasg==1.21.8
-blueapps[kms]==4.17.4
+blueapps==4.17.3rc0
 gunicorn==23.0.0
 
 # jwt
