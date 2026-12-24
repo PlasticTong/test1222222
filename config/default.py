@@ -11,10 +11,19 @@ an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express o
 specific language governing permissions and limitations under the License.
 """
 
+import os
+
 from blueapps.conf.default_settings import *  # noqa
 from blueapps.conf.log import get_logging_config_dict
 from django.db.backends.mysql.features import DatabaseFeatures
 from django.utils.functional import cached_property
+
+# 4.16rc9 通过网关校验 bk_token 时需要该配置
+BK_API_URL_TMPL = os.getenv("BK_API_URL_TMPL", "").rstrip("/")
+
+# 单租户默认会走 ESB；这套环境没有 ESB，关闭后改走 bk-login 网关
+if not os.getenv("BKPAAS_ESB_ENABLED"):
+    os.environ["BKPAAS_ESB_ENABLED"] = "false"
 
 # 这里是默认的 INSTALLED_APPS，大部分情况下，不需要改动
 # 如果你已经了解每个默认 APP 的作用，确实需要去掉某些 APP，请去掉下面的注释，然后修改
