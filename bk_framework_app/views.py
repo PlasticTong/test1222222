@@ -11,16 +11,32 @@ an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express o
 specific language governing permissions and limitations under the License.
 """
 
+from blueapps.core.exceptions import ApiNetworkError
+from blueapps.core.exceptions import ApiResultError
+from blueapps.utils.logger import logger
+from django.http import HttpRequest
+from django.http import HttpResponse
 from django.shortcuts import render
+
+from .cmdb import search_business
 
 
 # 开发框架中通过中间件默认是需要登录态的，如有不需要登录的，可添加装饰器login_exempt
 # 装饰器引入 from blueapps.account.decorators import login_exempt
-def home(request):
+def home(request: HttpRequest) -> HttpResponse:
     """
-    首页
+    首页：列出当前用户可见的 CMDB 业务。
     """
-    return render(request, "bk_framework_app/index_home.html")
+    context = {
+        "businesses": [],
+        "error_message": "",
+    }
+    try:
+        context["businesses"] = search_business(request)
+    except (ApiNetworkError, ApiResultError) as exc:
+        logger.exception("query cmdb businesses failed: %s", exc.message)
+        context["error_message"] = exc.message
+    return render(request, "bk_framework_app/index_home.html", context)
 
 
 def dev_guide(request):
